@@ -1,6 +1,9 @@
 FROM rocker/r-ver:4.4.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    g++ \
+    cmake \
     curl \
     ca-certificates \
     libcurl4-openssl-dev \
@@ -13,16 +16,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpng-dev \
     libtiff5-dev \
     libjpeg-dev \
+    libicu-dev \
+    libgit2-dev \
     pandoc \
     && rm -rf /var/lib/apt/lists/*
 
-# Cài Quarto CLI
 RUN curl -fsSL "https://quarto.org/download/latest/quarto-linux-amd64.deb" -o /tmp/quarto.deb \
     && dpkg -i /tmp/quarto.deb \
     && rm /tmp/quarto.deb
 
-# Cài các gói R và kiểm tra bắt buộc có đủ shiny & rmarkdown
-RUN R -e "install.packages(c('shiny', 'ggplot2', 'dplyr', 'readr', 'rmarkdown', 'bslib', 'httpuv', 'sass', 'fs'), repos='https://cloud.r-project.org', Ncpus=2); \
+RUN R -e "install.packages(c('shiny', 'ggplot2', 'dplyr', 'readr', 'rmarkdown', 'bslib', 'httpuv', 'sass', 'fs'), repos='https://cloud.r-project.org', Ncpus=1); \
     for (p in c('shiny', 'ggplot2', 'dplyr', 'readr', 'rmarkdown')) { \
       if (!requireNamespace(p, quietly = TRUE)) stop(paste('Missing package:', p)) \
     }"
